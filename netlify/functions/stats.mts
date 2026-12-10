@@ -24,7 +24,7 @@ function source(v: any): string {
   if (!v.ref) return "Directo / sin referencia"
   try {
     const h = new URL(v.ref).hostname.replace(/^www\.|^m\.|^l\./, "")
-    if (h === "lnkd.in" || h.endsWith("linkedin.com") || h === "linkedin.android") return "linkedin.com"
+    if (h === "lnkd.in" || h.includes("linkedin")) return "linkedin.com"
     if (/^google\./.test(h)) return "google"
     if (h === "t.co") return "x.com"
     return h
