@@ -1,0 +1,12 @@
+{
+  "name": "ramiroangeli-web",
+  "private": true,
+  "type": "module",
+  "description": "Personal website of Ramiro Angeli, with its own cookieless analytics.",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13"
+  },
+  "devDependencies": {
+    "@netlify/functions": "^7.0.0"
+  }
+}
