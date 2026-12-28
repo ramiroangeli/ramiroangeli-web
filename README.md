@@ -12,6 +12,11 @@ Functions live in `netlify/functions/` (outside `public/` so their source is nev
 ## Edit
 Open `public/index.html`. Text in both languages lives side by side in `<span class="es">` / `<span class="en">`.
 
+## Questionnaire
+`public/cuestionario/index.html`: seven questions that lead to the free Review. The result shows without asking for contact
+details. The optional form (`revision`) uses Netlify Forms, so form detection must be enabled in Netlify before deploying it.
+`?lang=en` or `?lang=es` opens it in that language.
+
 ## Analytics (own, cookieless)
 - The last `<script>` in `index.html` sends one snapshot per visit to `/api/collect`
   (`netlify/functions/collect.mts`), stored in Netlify Blobs (store `analytics`, key `s/<day>/<visit id>`).
