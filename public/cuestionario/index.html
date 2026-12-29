@@ -43,9 +43,14 @@ h3{font-size:20px;line-height:1.1;margin-bottom:8px}
 .btn[disabled]{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
 .opts{display:grid;gap:10px;margin-top:28px}
-.opts.row{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
 .opts button{text-align:left;background:rgba(255,255,255,.55);border:2px solid var(--ink);border-radius:14px;padding:15px 18px;min-height:56px;font:400 16px/1.4 var(--mono);color:var(--ink);cursor:pointer}
 .opts button:hover{background:#fff}.opts button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.many{margin-top:16px}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{text-align:left;background:rgba(255,255,255,.55);border:2px solid var(--ink);border-radius:22px;padding:9px 16px;min-height:44px;font:400 15px/1.35 var(--mono);color:var(--ink);cursor:pointer}
+.chips button:hover{background:#fff}.chips button[aria-pressed="true"]{background:var(--ink);color:#fff}
 label,.lab{display:block;font-weight:500;margin:22px 0 8px}
 input,textarea{width:100%;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:14px 16px;font:400 16px/1.45 var(--mono)}
 textarea{min-height:120px;resize:vertical}
@@ -99,7 +104,7 @@ footer{padding:20px 24px;font-size:14px}
     </div>
     <div class="go">
       <h2 class="disp"><span class="es">Lo vemos juntos, gratis</span><span class="en">Let's look at it together, free</span></h2>
-      <p class="lead"><span class="es">Esto es una orientación a partir de tus respuestas. En una Revisión gratis de 45 minutos vemos el proceso que mencionaste y te mando una página con dos o tres oportunidades concretas.</span><span class="en">This is a first indication based on your answers. In a free 45-minute Review we look at the process you mentioned, and I send you one page with two or three concrete opportunities.</span></p>
+      <p class="lead"><span class="es">Esto es una orientación a partir de tus respuestas. En una Revisión gratis de 45 minutos elegimos una de las tareas que marcaste, vemos cómo la hacen hoy y te mando una página con dos o tres oportunidades concretas.</span><span class="en">This is a first indication based on your answers. In a free 45-minute Review we pick one of the tasks you chose, look at how it is done today, and I send you one page with two or three concrete opportunities.</span></p>
       <form name="revision" method="POST" action="/cuestionario/" data-netlify="true" netlify-honeypot="bot-field" id="form">
         <input type="hidden" name="form-name" value="revision">
         <input type="hidden" name="subject" value="Nueva Revisión gratis desde la web (%{submissionId})">
@@ -128,12 +133,21 @@ footer{padding:20px 24px;font-size:14px}
 (function(){
   var $=function(i){return document.getElementById(i)}, R=document.documentElement, B=document.body;
   var UI={
-    es:{of:'Pregunta {n} de 7',next:'Continuar',last:'Ver mi resultado',need:'Respondé esta pregunta para continuar.',copy:'Copiar mi resultado',copied:'Copiado',nocopy:'No se pudo copiar',about:'¿Qué hace la empresa?',size:'¿Cuántas personas trabajan?',ph1:'Por ejemplo: instalaciones eléctricas para comercios',ph2:'Por ejemplo: armar presupuestos, facturar, saber en qué estado está cada trabajo',task:'Lo que lleva más tiempo: ',num:'El número que elegiste: ',said:'Respondiste: ',week:'Para hacer esta semana: ',check:'Cómo saber que lo hiciste: ',title:'Cuestionario de 3 minutos · Ramiro Angeli'},
-    en:{of:'Question {n} of 7',next:'Continue',last:'See my result',need:'Answer this question to continue.',copy:'Copy my result',copied:'Copied',nocopy:'Could not copy',about:'What does the business do?',size:'How many people work in it?',ph1:'For example: electrical installations for shops',ph2:'For example: preparing quotes, invoicing, knowing the status of each job',task:'What takes the most time: ',num:'The number you chose: ',said:'You answered: ',week:'To do this week: ',check:'How you know it is done: ',title:'3-minute questionnaire · Ramiro Angeli'}};
+    es:{of:'Pregunta {n} de 7',next:'Continuar',last:'Ver mi resultado',need:'Respondé esta pregunta para continuar.',copy:'Copiar mi resultado',copied:'Copiado',nocopy:'No se pudo copiar',about:'Contame qué hace la empresa',size:'¿Cuántas personas trabajan?',ph1:'Por ejemplo: instalaciones eléctricas para comercios',ph2:'Por ejemplo: preparar la documentación de cada obra',many:'Podés elegir más de una.',other:'¿Otra tarea? Escribila acá (opcional)',task:'Lo que lleva más tiempo: ',num:'El número que elegiste: ',said:'Respondiste: ',week:'Para hacer esta semana: ',check:'Cómo saber que lo hiciste: ',title:'Cuestionario de 3 minutos · Ramiro Angeli'},
+    en:{of:'Question {n} of 7',next:'Continue',last:'See my result',need:'Answer this question to continue.',copy:'Copy my result',copied:'Copied',nocopy:'Could not copy',about:'Tell me what the business does',size:'How many people work in it?',ph1:'For example: electrical installations for shops',ph2:'For example: preparing the paperwork for each site',many:'You can choose more than one.',other:'Another task? Write it here (optional)',task:'What takes the most time: ',num:'The number you chose: ',said:'You answered: ',week:'To do this week: ',check:'How you know it is done: ',title:'3-minute questionnaire · Ramiro Angeli'}};
   /* Options of the scored questions go from 0 to 3 points, in order. */
   var Q=[
-    {id:'about',c:'butter',es:'Contame de tu empresa',en:'Tell me about your business',size:{es:['1 a 5','6 a 20','21 a 50','Más de 50'],en:['1 to 5','6 to 20','21 to 50','More than 50']}},
-    {id:'task',c:'mint',es:'¿Qué tarea o proceso te lleva más tiempo del que debería?',en:'Which task or process takes more time than it should?'},
+    {id:'about',c:'butter',es:'¿Qué hace la empresa?',en:'What does the business do?',
+      /* The last option is "Other" and opens a text field. */
+      o:{es:['Construcción e instalaciones','Industria o fabricación','Comercio o tienda online','Gastronomía u hotelería','Servicios profesionales','Salud y bienestar','Educación o formación','Transporte o logística','Inmobiliaria','Tecnología o software','Otro'],
+         en:['Construction and trades','Manufacturing','Retail or online store','Food or hospitality','Professional services','Health and wellness','Education or training','Transport or logistics','Real estate','Technology or software','Other']},size:{es:['1 a 5','6 a 20','21 a 50','Más de 50'],en:['1 to 5','6 to 20','21 to 50','More than 50']}},
+    {id:'task',c:'mint',es:'¿Qué tareas te llevan más tiempo del que deberían?',en:'Which tasks take more time than they should?',
+      groups:[
+        {es:['Ventas y clientes','Armar presupuestos','Responder consultas','Hacer seguimiento de clientes'],en:['Sales and customers','Preparing quotes','Answering enquiries','Following up with customers']},
+        {es:['Trabajo diario','Coordinar trabajos y agenda','Saber en qué estado está cada trabajo','Comprar y controlar stock'],en:['Daily work','Scheduling jobs','Knowing the status of each job','Buying and tracking stock']},
+        {es:['Administración y finanzas','Facturar y cobrar','Pagar a proveedores','Cerrar los números del mes'],en:['Admin and finance','Invoicing and getting paid','Paying suppliers','Closing the month']},
+        {es:['Información y reportes','Cargar los mismos datos en varios lugares','Buscar documentos o mensajes','Armar reportes'],en:['Information and reports','Typing the same data in several places','Searching for documents or messages','Preparing reports']},
+        {es:['Equipo','Explicar tareas a gente nueva','Responder dudas y aprobar cosas','Armar horarios o turnos'],en:['Team','Training new people','Answering questions and approving things','Preparing rosters or shifts']}]},
     {id:'proceso',c:'lilac',es:'Cuando entra un trabajo nuevo, ¿cómo avanza?',en:'When a new job comes in, how does it move forward?',o:{es:['Depende de quién lo tome','Hay una costumbre, sin nada escrito','Hay pasos escritos, pero no siempre se siguen','Hay pasos, responsables y control'],en:['It depends on who takes it','There is a habit, nothing written','There are written steps, not always followed','There are steps, owners and checks']}},
     {id:'informacion',c:'butter',es:'¿Cuántas veces se carga el mismo dato?',en:'How many times is the same information typed?',o:{es:['No lo sé','Tres o más','Dos','Una sola'],en:['I do not know','Three or more','Twice','Once']}},
     {id:'numeros',c:'mint',es:'¿Cuándo sabés si ganaste plata en el mes?',en:'When do you know if you made money this month?',o:{es:['Miro el saldo del banco','Uno o dos meses después','Con el cierre del mes','Lo veo cualquier día, con la caja proyectada'],en:['I look at the bank balance','One or two months later','At month end','Any day, with cash projected ahead']}},
@@ -149,19 +163,20 @@ footer{padding:20px 24px;font-size:14px}
     numeros:{es:['Estás decidiendo con información que llega tarde','Juntá en una hoja la caja, lo que te deben y lo que tenés que pagar en los próximos 30 días.','Mirás la hoja y sabés si la plata alcanza para los próximos 30 días.'],en:['You are deciding with information that arrives late','Put your cash, what you are owed and what you must pay in the next 30 days on one sheet.','You look at the sheet and know whether the money covers the next 30 days.']},
     dependencia:{es:['Una parte de la empresa vive en la cabeza de una persona','Pedile a esa persona que grabe cómo hace su tarea más repetida.','Otra persona hace la tarea siguiendo solo la grabación.'],en:["Part of the business lives in one person's head",'Ask that person to record how they do their most repeated task.','Someone else does the task by following only the recording.']},
     ok:{es:['No aparece un problema urgente en estas cuatro áreas','Mirá si el número que elegiste ya se mide. Si no, empezá a medirlo.','Podés decir cuánto dio ese número esta semana.'],en:['No urgent problem shows up in these four areas','Check whether the number you chose is already measured. If not, start measuring it.','You can say what that number was this week.']}};
-  var A={}, step=-1, KEY='ra-cuestionario', view='intro', timer=0;
+  var A={}, step=-1, KEY='ra-cuestionario-2', view='intro', timer=0;
   try{var s=JSON.parse(sessionStorage.getItem(KEY)||'null');if(s&&s.A){A=s.A;step=s.step;view=s.view}}catch(e){}
   function save(){try{sessionStorage.setItem(KEY,JSON.stringify({A:A,step:step,view:view}))}catch(e){}}
   function L(){return R.dataset.l==='en'?'en':'es'}
   function log(k){window.raLog&&window.raLog(k)}
 
   function el(t,p){var e=document.createElement(t);for(var k in p)k in e?e[k]=p[k]:e.setAttribute(k,p[k]);return e}
-  function options(list,key,row,auto){
+  function options(list,key,row,auto,then){
     var d=el('div',{className:'opts'+(row?' row':'')}), q=step;
     list.forEach(function(t,i){
       var b=el('button',{type:'button',textContent:t});b.setAttribute('aria-pressed',A[key]===i);
       b.onclick=function(){A[key]=i;save();$('err').hidden=true;
         [].forEach.call(d.children,function(x,j){x.setAttribute('aria-pressed',i===j)});
+        if(then)then();
         if(auto){clearTimeout(timer);timer=setTimeout(function(){if(step===q&&view==='quiz')go(1)},320)}};
       d.appendChild(b)});
     return d}
@@ -169,6 +184,21 @@ footer{padding:20px 24px;font-size:14px}
     var w=el('div',{}), f=el(tag,{id:'f-'+key,maxLength:400,placeholder:ph,value:A[key]||''});
     if(label)w.appendChild(el('label',{htmlFor:'f-'+key,textContent:label}));else f.setAttribute('aria-labelledby','qt');
     f.oninput=function(){A[key]=f.value;save()};w.appendChild(f);return w}
+
+  /* Multiple choice, by section. Each pick is stored as "section.option". */
+  function picks(l){
+    var a=(A.tasks||[]).slice().sort().map(function(k){k=k.split('.');return q('task').groups[k[0]][l][k[1]]}), t=(A.task||'').trim();
+    return t?a.concat(t):a}
+  function groups(x,l){
+    var d=el('div',{className:'groups'});
+    x.groups.forEach(function(g,gi){
+      var f=el('div',{role:'group'}),c=el('div',{className:'chips'});f.setAttribute('aria-label',g[l][0]);f.appendChild(el('p',{className:'lab',textContent:g[l][0]}));
+      g[l].slice(1).forEach(function(t,i){
+        var k=gi+'.'+(i+1),b=el('button',{type:'button',textContent:t});b.setAttribute('aria-pressed',(A.tasks||[]).indexOf(k)>=0);
+        b.onclick=function(){var s=A.tasks||[],on=s.indexOf(k)<0;A.tasks=on?s.concat(k):s.filter(function(v){return v!==k});b.setAttribute('aria-pressed',on);$('err').hidden=true;save()};
+        c.appendChild(b)});
+      f.appendChild(c);d.appendChild(f)});
+    return d}
 
   function result(){
     var min=Math.min.apply(null,AREAS.map(function(a){return A[a]}));
@@ -184,18 +214,21 @@ footer{padding:20px 24px;font-size:14px}
     B.dataset.c=view==='quiz'?Q[step].c:'paper';$('copy').textContent=u.copy;
     if(view==='quiz'){
       var x=Q[step],b=$('body');$('count').textContent=u.of.replace('{n}',step+1);$('qt').textContent=x[l];b.textContent='';$('err').hidden=true;
-      if(x.id==='about'){b.appendChild(text('input','about',u.about,u.ph1));b.appendChild(el('p',{className:'lab',textContent:u.size}));var o=options(x.size[l],'size',1);o.style.marginTop=0;b.appendChild(o)}
-      else if(x.id==='task'){b.appendChild(text('textarea','task','',u.ph2)).style.marginTop='28px'}
+      if(x.id==='about'){
+        var last=x.o[l].length-1,w=text('input','about',u.about,u.ph1),show=function(){w.hidden=A.biz!==last};
+        b.appendChild(options(x.o[l],'biz',1,0,function(){show();if(A.biz===last)$('f-about').focus()}));b.appendChild(w);show();
+        b.appendChild(el('p',{className:'lab',textContent:u.size}));var o=options(x.size[l],'size',1);o.style.marginTop=0;b.appendChild(o)}
+      else if(x.id==='task'){b.appendChild(el('p',{className:'many',textContent:u.many}));b.appendChild(groups(x,l));b.appendChild(text('textarea','task',u.other,u.ph2))}
       else b.appendChild(options(x.o[l],x.id,x.row,step<6));
       $('next').textContent=step===6?u.last:u.next}
     if(view==='result'){
       var r=result(),t=out(r)[l];$('rt').textContent=t[0];$('rs').textContent=t[1];$('rc').textContent=t[2];
       $('rw').textContent=r==='ok'?'':q(r)[l]+' '+u.said+'“'+q(r).o[l][A[r]]+'”.';$('rw').hidden=r==='ok';
-      $('ry').textContent=u.task+A.task.trim();$('ry').appendChild(el('br',{}));$('ry').appendChild(document.createTextNode(u.num+q('metric').o[l][A.metric]))}
+      $('ry').textContent=u.task+picks(l).join(', ');$('ry').appendChild(el('br',{}));$('ry').appendChild(document.createTextNode(u.num+q('metric').o[l][A.metric]))}
     if(focus){scrollTo(0,0);var h=view==='quiz'?$('qt'):view==='result'?$('rt'):null;if(h)h.focus({preventScroll:true})}}
   function done(){var x=Q[step];
-    if(x.id==='about')return !!(A.about||'').trim()&&A.size!=null;
-    if(x.id==='task')return !!(A.task||'').trim();
+    if(x.id==='about')return A.biz!=null&&A.size!=null&&(A.biz<x.o.es.length-1||!!(A.about||'').trim());
+    if(x.id==='task')return picks('es').length>0;
     return A[x.id]!=null}
   function go(n){
     clearTimeout(timer);
@@ -213,13 +246,13 @@ footer{padding:20px 24px;font-size:14px}
 
   $('copy').onclick=function(){
     var l=L(),u=UI[l],t=out(result())[l],b=$('copy');
-    var s=[t[0]+'.',u.week+t[1],u.check+t[2],u.task+A.task.trim(),u.num+q('metric').o[l][A.metric],location.origin+location.pathname].join('\n');
+    var s=[t[0]+'.',u.week+t[1],u.check+t[2],u.task+picks(l).join(', '),u.num+q('metric').o[l][A.metric],location.origin+location.pathname].join('\n');
     var end=function(m){b.textContent=m;setTimeout(function(){b.textContent=UI[L()].copy},2500)};
     try{navigator.clipboard.writeText(s).then(function(){end(u.copied)},function(){end(u.nocopy)})}catch(e){end(u.nocopy)}};
 
   $('form').onsubmit=function(e){
     e.preventDefault();var f=$('form'),es='es';
-    f.elements.resultado.value=out(result())[es][0];f.elements.empresa.value=A.about.trim();f.elements.personas.value=Q[0].size[es][A.size];f.elements.tarea.value=A.task.trim();
+    f.elements.resultado.value=out(result())[es][0];f.elements.empresa.value=Q[0].o[es][A.biz]+(A.biz===Q[0].o[es].length-1?': '+A.about.trim():'');f.elements.personas.value=Q[0].size[es][A.size];f.elements.tarea.value=picks(es).join(', ');
     AREAS.forEach(function(a){f.elements[a].value=A[a]+' · '+q(a).o[es][A[a]]});
     f.elements.numero_a_mover.value=q('metric').o[es][A.metric];f.elements.idioma.value=L();
     $('send').disabled=true;$('ferr').hidden=true;
