@@ -55,7 +55,7 @@ textarea{min-height:120px;resize:vertical}
 .res p{margin-top:16px;max-width:60ch}.res h2{margin-top:4px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
 .box{border:2px solid var(--ink);border-radius:22px;padding:24px;background:rgba(255,255,255,.5)}
-.box p{overflow-wrap:anywhere}
+.box p{overflow-wrap:anywhere}.box .chk{margin-top:14px;padding-top:14px;border-top:1px solid rgba(18,18,18,.3)}
 .go{background:var(--tang);border-radius:22px;padding:clamp(22px,4vw,40px);margin-top:16px}
 .go .lead{margin:14px 0 4px;font-size:16px}
 .f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 16px}
@@ -94,7 +94,7 @@ footer{padding:20px 24px;font-size:14px}
       <p id="rw"></p>
     </div>
     <div class="two">
-      <div class="box"><h3 class="disp"><span class="es">Para hacer esta semana</span><span class="en">To do this week</span></h3><p id="rs"></p></div>
+      <div class="box"><h3 class="disp"><span class="es">Para hacer esta semana</span><span class="en">To do this week</span></h3><p id="rs"></p><p class="chk"><b><span class="es">Cómo saber que lo hiciste:</span><span class="en">How you know it is done:</span></b> <span id="rc"></span></p></div>
       <div class="box"><h3 class="disp"><span class="es">Lo que contaste</span><span class="en">What you told me</span></h3><p id="ry"></p></div>
     </div>
     <div class="go">
@@ -128,8 +128,8 @@ footer{padding:20px 24px;font-size:14px}
 (function(){
   var $=function(i){return document.getElementById(i)}, R=document.documentElement, B=document.body;
   var UI={
-    es:{of:'Pregunta {n} de 7',next:'Continuar',last:'Ver mi resultado',need:'Respondé esta pregunta para continuar.',copy:'Copiar mi resultado',copied:'Copiado',nocopy:'No se pudo copiar',about:'¿Qué hace la empresa?',size:'¿Cuántas personas trabajan?',ph1:'Por ejemplo: instalaciones eléctricas para comercios',ph2:'Por ejemplo: armar presupuestos, facturar, saber en qué estado está cada trabajo',task:'Lo que lleva más tiempo: ',num:'El número que elegiste: ',said:'Respondiste: ',week:'Para hacer esta semana: ',title:'Cuestionario de 3 minutos · Ramiro Angeli'},
-    en:{of:'Question {n} of 7',next:'Continue',last:'See my result',need:'Answer this question to continue.',copy:'Copy my result',copied:'Copied',nocopy:'Could not copy',about:'What does the business do?',size:'How many people work in it?',ph1:'For example: electrical installations for shops',ph2:'For example: preparing quotes, invoicing, knowing the status of each job',task:'What takes the most time: ',num:'The number you chose: ',said:'You answered: ',week:'To do this week: ',title:'3-minute questionnaire · Ramiro Angeli'}};
+    es:{of:'Pregunta {n} de 7',next:'Continuar',last:'Ver mi resultado',need:'Respondé esta pregunta para continuar.',copy:'Copiar mi resultado',copied:'Copiado',nocopy:'No se pudo copiar',about:'¿Qué hace la empresa?',size:'¿Cuántas personas trabajan?',ph1:'Por ejemplo: instalaciones eléctricas para comercios',ph2:'Por ejemplo: armar presupuestos, facturar, saber en qué estado está cada trabajo',task:'Lo que lleva más tiempo: ',num:'El número que elegiste: ',said:'Respondiste: ',week:'Para hacer esta semana: ',check:'Cómo saber que lo hiciste: ',title:'Cuestionario de 3 minutos · Ramiro Angeli'},
+    en:{of:'Question {n} of 7',next:'Continue',last:'See my result',need:'Answer this question to continue.',copy:'Copy my result',copied:'Copied',nocopy:'Could not copy',about:'What does the business do?',size:'How many people work in it?',ph1:'For example: electrical installations for shops',ph2:'For example: preparing quotes, invoicing, knowing the status of each job',task:'What takes the most time: ',num:'The number you chose: ',said:'You answered: ',week:'To do this week: ',check:'How you know it is done: ',title:'3-minute questionnaire · Ramiro Angeli'}};
   /* Options of the scored questions go from 0 to 3 points, in order. */
   var Q=[
     {id:'about',c:'butter',es:'Contame de tu empresa',en:'Tell me about your business',size:{es:['1 a 5','6 a 20','21 a 50','Más de 50'],en:['1 to 5','6 to 20','21 to 50','More than 50']}},
@@ -143,12 +143,12 @@ footer{padding:20px 24px;font-size:14px}
   /* When areas tie on points, the number chosen in question 7 decides. */
   var TIE=[['informacion','proceso','dependencia','numeros'],['proceso','dependencia','informacion','numeros'],['informacion','proceso','dependencia','numeros'],['proceso','numeros','informacion','dependencia'],['numeros','informacion','proceso','dependencia'],['numeros','proceso','informacion','dependencia']];
   var OUT={
-    proceso:{es:['El trabajo se hace, pero cambia según quién lo toma','Escribí en una página los pasos del último trabajo que hicieron.'],en:['The work gets done, but it changes with whoever takes it','Write down the steps of your last job on one page.']},
-    informacion:{es:['Tu equipo dedica tiempo a volver a cargar datos','Seguí un caso de principio a fin y anotá cada lugar donde se copia un dato.'],en:['Your team spends time typing data again','Follow one case from start to finish and note each place where data is copied.']},
-    informacion0:{es:['Todavía no sabés cuántas veces se carga el mismo dato','Seguí un caso de principio a fin y anotá cada lugar donde se copia un dato.'],en:['You do not know yet how often the same data is typed','Follow one case from start to finish and note each place where data is copied.']},
-    numeros:{es:['Estás decidiendo con información que llega tarde','Juntá en una hoja la caja, lo que te deben y lo que tenés que pagar en los próximos 30 días.'],en:['You are deciding with information that arrives late','Put your cash, what you are owed and what you must pay in the next 30 days on one sheet.']},
-    dependencia:{es:['Una parte de la empresa vive en la cabeza de una persona','Pedile a esa persona que grabe cómo hace su tarea más repetida.'],en:["Part of the business lives in one person's head",'Ask that person to record how they do their most repeated task.']},
-    ok:{es:['No aparece un problema urgente en estas cuatro áreas','Mirá si el número que elegiste ya se mide. Si no, empezá a medirlo.'],en:['No urgent problem shows up in these four areas','Check whether the number you chose is already measured. If not, start measuring it.']}};
+    proceso:{es:['El trabajo se hace, pero cambia según quién lo toma','Escribí en una página los pasos del último trabajo que hicieron.','Otra persona lee la página y puede explicarte cómo se hace el trabajo sin preguntarte nada.'],en:['The work gets done, but it changes with whoever takes it','Write down the steps of your last job on one page.','Someone else reads the page and can explain how the job is done without asking you anything.']},
+    informacion:{es:['Tu equipo dedica tiempo a volver a cargar datos','Seguí un caso de principio a fin y anotá cada lugar donde se copia un dato.','Tenés una lista de los lugares donde se copia ese dato y sabés cuántos son.'],en:['Your team spends time typing data again','Follow one case from start to finish and note each place where data is copied.','You have a list of the places where that data is copied, and you know how many there are.']},
+    informacion0:{es:['Todavía no sabés cuántas veces se carga el mismo dato','Seguí un caso de principio a fin y anotá cada lugar donde se copia un dato.','Tenés una lista de los lugares donde se copia ese dato y sabés cuántos son.'],en:['You do not know yet how often the same data is typed','Follow one case from start to finish and note each place where data is copied.','You have a list of the places where that data is copied, and you know how many there are.']},
+    numeros:{es:['Estás decidiendo con información que llega tarde','Juntá en una hoja la caja, lo que te deben y lo que tenés que pagar en los próximos 30 días.','Mirás la hoja y sabés si la plata alcanza para los próximos 30 días.'],en:['You are deciding with information that arrives late','Put your cash, what you are owed and what you must pay in the next 30 days on one sheet.','You look at the sheet and know whether the money covers the next 30 days.']},
+    dependencia:{es:['Una parte de la empresa vive en la cabeza de una persona','Pedile a esa persona que grabe cómo hace su tarea más repetida.','Otra persona hace la tarea siguiendo solo la grabación.'],en:["Part of the business lives in one person's head",'Ask that person to record how they do their most repeated task.','Someone else does the task by following only the recording.']},
+    ok:{es:['No aparece un problema urgente en estas cuatro áreas','Mirá si el número que elegiste ya se mide. Si no, empezá a medirlo.','Podés decir cuánto dio ese número esta semana.'],en:['No urgent problem shows up in these four areas','Check whether the number you chose is already measured. If not, start measuring it.','You can say what that number was this week.']}};
   var A={}, step=-1, KEY='ra-cuestionario', view='intro', timer=0;
   try{var s=JSON.parse(sessionStorage.getItem(KEY)||'null');if(s&&s.A){A=s.A;step=s.step;view=s.view}}catch(e){}
   function save(){try{sessionStorage.setItem(KEY,JSON.stringify({A:A,step:step,view:view}))}catch(e){}}
@@ -189,7 +189,7 @@ footer{padding:20px 24px;font-size:14px}
       else b.appendChild(options(x.o[l],x.id,x.row,step<6));
       $('next').textContent=step===6?u.last:u.next}
     if(view==='result'){
-      var r=result(),t=out(r)[l];$('rt').textContent=t[0];$('rs').textContent=t[1];
+      var r=result(),t=out(r)[l];$('rt').textContent=t[0];$('rs').textContent=t[1];$('rc').textContent=t[2];
       $('rw').textContent=r==='ok'?'':q(r)[l]+' '+u.said+'“'+q(r).o[l][A[r]]+'”.';$('rw').hidden=r==='ok';
       $('ry').textContent=u.task+A.task.trim();$('ry').appendChild(el('br',{}));$('ry').appendChild(document.createTextNode(u.num+q('metric').o[l][A.metric]))}
     if(focus){scrollTo(0,0);var h=view==='quiz'?$('qt'):view==='result'?$('rt'):null;if(h)h.focus({preventScroll:true})}}
@@ -213,7 +213,7 @@ footer{padding:20px 24px;font-size:14px}
 
   $('copy').onclick=function(){
     var l=L(),u=UI[l],t=out(result())[l],b=$('copy');
-    var s=[t[0]+'.',u.week+t[1],u.task+A.task.trim(),u.num+q('metric').o[l][A.metric],location.origin+location.pathname].join('\n');
+    var s=[t[0]+'.',u.week+t[1],u.check+t[2],u.task+A.task.trim(),u.num+q('metric').o[l][A.metric],location.origin+location.pathname].join('\n');
     var end=function(m){b.textContent=m;setTimeout(function(){b.textContent=UI[L()].copy},2500)};
     try{navigator.clipboard.writeText(s).then(function(){end(u.copied)},function(){end(u.nocopy)})}catch(e){end(u.nocopy)}};
 
