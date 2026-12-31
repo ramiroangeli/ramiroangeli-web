@@ -4,7 +4,7 @@ import { getStore } from "@netlify/blobs"
 // Private: returns the aggregated analytics for the dashboard at /stats.
 // Needs the STATS_KEY environment variable; the dashboard sends it as a Bearer token.
 
-const SECTION_ORDER = ["hello", "the problem", "method", "brain", "sda home choices", "imperia", "uve", "about", "contact"]
+const SECTION_ORDER = ["hello", "headline", "method", "the problem", "brain", "sda home choices", "imperia", "uve", "about", "contact"]
 
 function safeEqual(a: string, b: string) {
   if (a.length !== b.length) return false
